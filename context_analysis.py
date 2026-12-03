@@ -57,3 +57,37 @@ fig.tight_layout()
 fig.savefig(root / 'figures/14_ukraine_factor_trends.png', bbox_inches='tight', facecolor='white')
 plt.close(fig)
 print(pd.DataFrame(matches).round(3).to_string(index=False))
+
+
+def save_ukraine_pair(filename, columns):
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.1), dpi=180)
+    fig.patch.set_facecolor('white')
+    for ax, column in zip(axes, columns):
+        title, color, ylim = next((t, c, y) for cname, t, c, y in series if cname == column)
+        ax.plot(ukraine.Year, ukraine[column], color=color, lw=3.5, marker='o', ms=8)
+        ax.axvline(2017, color='#B9C0C7', lw=1.4, ls='--')
+        ax.text(2017, ylim[0] + (ylim[1]-ylim[0])*.04 if column == 'Social support' else ylim[1] - (ylim[1]-ylim[0])*.04,
+                '2017', ha='center', va='bottom' if column == 'Social support' else 'top',
+                fontsize=11, color='#65717D', fontweight='bold')
+        ax.set_title(title, fontsize=17, fontweight='bold', color='#202830', pad=12)
+        ax.set_xlim(2014.7, 2024.3)
+        ax.set_ylim(*ylim)
+        ax.set_xticks([2015, 2017, 2019, 2021, 2023])
+        ax.grid(axis='y', alpha=.22)
+        ax.spines[['top','right']].set_visible(False)
+        for year in [2015, 2017, 2022, 2024]:
+            value = ukraine.loc[ukraine.Year == year, column].iloc[0]
+            ax.annotate(f'{value:.2f}', (year, value), xytext=(0, 12), textcoords='offset points',
+                        ha='center', fontsize=11, color=color, fontweight='bold')
+        if column == 'Social support':
+            dip = ukraine.loc[ukraine.Year == 2018, column].iloc[0]
+            ax.scatter([2018], [dip], s=150, facecolors='none', edgecolors='#E76F51', linewidths=3, zorder=5)
+            ax.annotate('2018: verify source', xy=(2018, dip), xytext=(2019.0, .56),
+                        color='#B65335', fontsize=11, fontweight='bold',
+                        arrowprops=dict(arrowstyle='-', color='#B65335'))
+    fig.tight_layout()
+    fig.savefig(root / 'figures' / filename, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+
+save_ukraine_pair('15_ukraine_happiness_freedom.png', [target, 'Freedom to make life choices'])
+save_ukraine_pair('16_ukraine_generosity_support.png', ['Generosity', 'Social support'])
