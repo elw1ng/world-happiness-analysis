@@ -27,7 +27,7 @@ How are GDP per capita, social support, healthy life expectancy, freedom, genero
 - `data/processed/matched_regional_changes.csv` — regional changes using matched countries only.
 - `data/processed/between_within_correlations.csv` — pooled-level, demeaned within-country, and matched-change correlations.
 - `data/processed/annual_factor_correlations.csv` — factor correlations calculated separately for each report year.
-- `figures/` — sixteen analysis charts.
+- `figures/` — seventeen analysis charts.
 - `metrics.json` — key numerical findings.
 - `requirements.txt` — Python dependencies.
 

@@ -91,3 +91,29 @@ def save_ukraine_pair(filename, columns):
 
 save_ukraine_pair('15_ukraine_happiness_freedom.png', [target, 'Freedom to make life choices'])
 save_ukraine_pair('16_ukraine_generosity_support.png', ['Generosity', 'Social support'])
+
+remaining = [
+    ('GDP per capita', 'GDP per capita', '#183153'),
+    ('Healthy life expectancy', 'Healthy life expectancy (years)', '#0F9D8A'),
+    ('Perceptions of corruption', 'Perceptions of corruption', '#D29A24'),
+]
+fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.1), dpi=180)
+fig.patch.set_facecolor('white')
+for ax, (column, title, color) in zip(axes, remaining):
+    values = ukraine[column]
+    ax.plot(ukraine.Year, values, color=color, lw=3.2, marker='o', ms=7)
+    ax.axvline(2017, color='#B9C0C7', lw=1.3, ls='--')
+    ax.set_title(title, fontsize=15, fontweight='bold', color='#202830', pad=12)
+    ax.set_xlim(2014.7, 2024.3)
+    ax.set_xticks([2015, 2017, 2019, 2021, 2023])
+    ax.grid(axis='y', alpha=.22)
+    ax.spines[['top','right']].set_visible(False)
+    for year in [2015, 2017, 2022, 2024]:
+        value = ukraine.loc[ukraine.Year == year, column].iloc[0]
+        ax.annotate(f'{value:.2f}' if column != 'Healthy life expectancy' else f'{value:.0f}',
+                    (year, value), xytext=(0, 10), textcoords='offset points',
+                    ha='center', fontsize=10, color=color, fontweight='bold')
+fig.tight_layout()
+fig.savefig(root / 'figures/17_ukraine_gdp_health_corruption.png', bbox_inches='tight', facecolor='white')
+plt.close(fig)
+print(ukraine.loc[ukraine.Year.isin([2015, 2017, 2022, 2024]), ['Year'] + [x[0] for x in remaining]].round(3).to_string(index=False))
