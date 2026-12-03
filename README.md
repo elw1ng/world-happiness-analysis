@@ -12,6 +12,26 @@ This project follows the four required stages: **Data Cleaning, Visualization, M
 
 How are GDP per capita, social support, healthy life expectancy, freedom, generosity, and perceptions of corruption associated with national happiness, and how well can these indicators predict happiness in unseen report years?
 
+## What each metric means
+
+The target and predictors have different units; none of the six predictor values is a number of happiness points.
+
+| Metric | Meaning and unit |
+|---|---|
+| **Happiness score** | National average response to the Cantril ladder: **0 = worst possible life, 10 = best possible life**. It is a self-evaluation, not an amount of money or an index calculated from the six factors. |
+| **GDP per capita** | In the official WHR methodology, underlying GDP per capita is measured in **PPP-adjusted constant international dollars** (constant 2017 dollars in WHR 2024), and the regression uses its **natural logarithm**. Therefore the log itself is unitless and is not a dollar amount. |
+| **Social support** | National mean of binary answers (**0 = no, 1 = yes**) to: “If you were in trouble, do you have relatives or friends you can count on to help you whenever you need them, or not?” Approximately, 0.70 means 70% answered yes, subject to survey weighting. |
+| **Healthy life expectancy** | Expected **years of healthy life at birth**, based primarily on WHO series with interpolation/extrapolation in WHR. It is not healthy eating. |
+| **Freedom to make life choices** | National mean of binary answers to whether respondents are **satisfied with their freedom to choose what to do with their life**. Approximately, 0.70 means 70% satisfied. |
+| **Generosity** | The **residual from regressing** the national share who donated money to charity in the past month on log GDP per capita. It is donation behavior adjusted for income, **not simply a donation percentage**, and may be negative. |
+| **Perceptions of corruption** | Mean of binary answers about whether corruption is widespread in **government and business**. In this project's harmonized data, higher means more perceived corruption; 0.80 is roughly an 80% perception level, not a count of corrupt acts. |
+
+Official definitions: [WHR 2024, Technical Box 2](https://www.worldhappiness.report/ed/2024/happiness-of-the-younger-the-older-and-those-in-between/).
+
+**Important Kaggle-scale warning:** the official definition does not make every number in this secondary compilation directly interpretable. The column labeled GDP per capita contains values around 4–7 in most years but around 10 in 2016, without adequate scale metadata. They cannot all be confidently converted back into dollars. The 2016 GDP column was therefore set to missing, and remaining GDP results must be treated as dependent on the Kaggle file's undocumented scaling—not as literal dollar amounts. For a policy-grade analysis, replace this column with documented WHR/WDI log GDP series.
+
+Ukraine's 2018 social-support value is **0.48088 in the raw Kaggle row**, so the dip is not a plotting error. Its isolated fall and rebound make it an **unverified source outlier**: this project does not claim a real collapse in support without checking the underlying Gallup series and compilation methodology.
+
 ## Project files
 
 - `world_happiness_analysis.ipynb` — executed notebook with the complete analysis, code, visualizations, results, and conclusions.

@@ -97,9 +97,6 @@ def save_ukraine_pair(filename, columns):
         title, color, ylim = next((t, c, y) for cname, t, c, y in series if cname == column)
         ax.plot(ukraine.Year, ukraine[column], color=color, lw=3.5, marker='o', ms=8)
         ax.axvline(2017, color='#B9C0C7', lw=1.4, ls='--')
-        ax.text(2017, ylim[0] + (ylim[1]-ylim[0])*.04 if column == 'Social support' else ylim[1] - (ylim[1]-ylim[0])*.04,
-                '2017', ha='center', va='bottom' if column == 'Social support' else 'top',
-                fontsize=11, color='#65717D', fontweight='bold')
         ax.set_title(title, fontsize=17, fontweight='bold', color='#202830', pad=12)
         ax.set_xlim(2014.7, 2024.3)
         ax.set_ylim(*ylim)
