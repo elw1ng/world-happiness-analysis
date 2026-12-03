@@ -92,22 +92,46 @@ def save_ukraine_pair(filename, columns):
 save_ukraine_pair('15_ukraine_happiness_freedom.png', [target, 'Freedom to make life choices'])
 save_ukraine_pair('16_ukraine_generosity_support.png', ['Generosity', 'Social support'])
 
+# Pooled correlations use the harmonized data; negative corruption values now
+# consistently mean that more perceived corruption accompanies lower life evaluation.
+correlations = df[features + [target]].corr()[target].drop(target).sort_values()
+fig, ax = plt.subplots(figsize=(11.7, 5.9), dpi=180)
+colors = ['#E76F51' if value < 0 else '#0F9D8A' for value in correlations]
+bars = ax.barh(correlations.index, correlations.values, color=colors)
+ax.axvline(0, color='#183153', lw=1)
+ax.set_xlim(-.6, 1.0)
+ax.set_xlabel('Pearson correlation with life evaluation')
+ax.set_title('Economic and social factors travel with happiness', fontweight='bold', fontsize=17)
+ax.grid(axis='x', alpha=.22)
+ax.spines[['top','right','left']].set_visible(False)
+for bar, value in zip(bars, correlations):
+    ax.text(value + (.025 if value >= 0 else -.025), bar.get_y() + bar.get_height()/2,
+            f'{value:.2f}', va='center', ha='left' if value >= 0 else 'right', fontsize=12)
+fig.tight_layout()
+fig.savefig(root / 'figures/04_correlations.png', bbox_inches='tight', facecolor='white')
+plt.close(fig)
+
 remaining = [
     ('GDP per capita', 'GDP per capita', '#183153'),
     ('Healthy life expectancy', 'Healthy life expectancy (years)', '#0F9D8A'),
-    ('Perceptions of corruption', 'Perceptions of corruption', '#D29A24'),
+    ('Perceptions of corruption', 'Perceived corruption (higher = more)', '#D29A24'),
 ]
 fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.1), dpi=180)
 fig.patch.set_facecolor('white')
 for ax, (column, title, color) in zip(axes, remaining):
-    values = ukraine[column]
-    ax.plot(ukraine.Year, values, color=color, lw=3.2, marker='o', ms=7)
+    observed = ukraine.dropna(subset=[column])
+    ax.plot(observed.Year, observed[column], color=color, lw=3.2, marker='o', ms=7)
     ax.axvline(2017, color='#B9C0C7', lw=1.3, ls='--')
-    ax.set_title(title, fontsize=15, fontweight='bold', color='#202830', pad=12)
+    ax.set_title(title, fontsize=14, fontweight='bold', color='#202830', pad=12)
     ax.set_xlim(2014.7, 2024.3)
     ax.set_xticks([2015, 2017, 2019, 2021, 2023])
     ax.grid(axis='y', alpha=.22)
     ax.spines[['top','right']].set_visible(False)
+    if column == 'GDP per capita':
+        ax.text(2016, 5.55, '2016\nlog scale\nexcluded', ha='center', va='center',
+                fontsize=9, color='#B65335', fontweight='bold')
+    if column == 'Perceptions of corruption':
+        ax.set_ylim(.90, 1.0)
     for year in [2015, 2017, 2022, 2024]:
         value = ukraine.loc[ukraine.Year == year, column].iloc[0]
         ax.annotate(f'{value:.2f}' if column != 'Healthy life expectancy' else f'{value:.0f}',

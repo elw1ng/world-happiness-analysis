@@ -37,8 +37,10 @@ How are GDP per capita, social support, healthy life expectancy, freedom, genero
 2. Standardized historical country-name variants: 175 raw labels became 165 standardized country or territory labels.
 3. Filled three missing regional indicators.
 4. Replaced 50 implausible sentinel zeros in five indicators with missing values.
-5. Verified that there are no duplicate country-year rows and retained all 1,502 observations.
-6. Used median imputation inside each modeling pipeline to avoid preprocessing outside the model workflow.
+5. Detected incompatible GDP units in 2016: the annual median jumps from about 5–7 currency-scaled units to 9.92 and back, while Ukraine appears to double and then reverse. The 2016 GDP values were set to missing rather than interpreted as real growth.
+6. Harmonized reversed corruption-perception coding in 2016–2019, 2022, and 2024 using `1 - value`, so higher values consistently mean more perceived corruption. This documented transformation remains an assumption to verify against primary reports.
+7. Verified that there are no duplicate country-year rows and retained all 1,502 observations.
+8. Used median imputation inside each modeling pipeline to avoid preprocessing outside the model workflow.
 
 ## Modeling approach
 
@@ -79,16 +81,16 @@ A sensitivity check compared Gradient Boosting and Histogram Gradient Boosting w
 
 | Experimental model | Overall MAE | Low-score MAE | Low-score bias |
 |---|---:|---:|---:|
-| Random Forest baseline | 0.393 | 1.187 | +1.187 |
-| **Random Forest with low-score weights** | **0.372** | **1.020** | **+1.020** |
-| Gradient Boosting | 0.397 | 1.291 | +1.291 |
-| Histogram Gradient Boosting | 0.400 | 1.204 | +1.204 |
+| Random Forest baseline | 0.380 | 1.193 | +1.193 |
+| **Random Forest with low-score weights** | **0.364** | **1.029** | **+1.029** |
+| Gradient Boosting | 0.391 | 1.291 | +1.291 |
+| Histogram Gradient Boosting | 0.400 | 1.165 | +1.165 |
 
-Weighting reduces low-score error by approximately **14%**, but a remaining MAE of 1.020 is still large. The boosting alternatives do not improve this range. The weighting rule is exploratory because it was chosen after inspecting the low-score problem. Outputs are saved in `alternative_model_metrics.csv` and `alternative_model_predictions.csv`.
+Weighting reduces low-score error by approximately **14%**, but a remaining MAE of 1.029 is still large. The boosting alternatives do not improve this range. The weighting rule is exploratory because it was chosen after inspecting the low-score problem. Outputs are saved in `alternative_model_metrics.csv` and `alternative_model_predictions.csv`.
 
 ## Ukraine and nearest-country analysis
 
-Ukraine's life evaluation and perceived freedom both reach a low point in 2017. From 2015 to 2017, life evaluation falls by **0.585** and freedom by **0.188**; from 2017 to 2022, they rise by **0.988** and **0.452**. Generosity generally increases, while social support remains high apart from an isolated 2018 dip that requires source verification. These synchronized movements suggest hypotheses, not causal effects. Conflict, safety, economic instability, and displacement remain unmeasured.
+Ukraine's life evaluation and perceived freedom both reach a low point in 2017. From 2015 to 2017, life evaluation falls by **0.585** and freedom by **0.188**; from 2017 to 2022, they rise by **0.988** and **0.452**. Generosity generally increases, while social support remains high apart from an isolated 2018 dip that requires source verification. These synchronized movements suggest hypotheses, not causal effects. Conflict, safety, economic instability, and displacement remain unmeasured. The apparent Ukrainian GDP doubling in 2016 is a unit incompatibility, not real growth, and that year is excluded from GDP trend lines. GDP per capita is also an average: it does not measure income or wealth distribution, median living standards, or whether most people benefit from growth.
 
 A nearest-country analysis standardizes all six indicators within each year and uses Euclidean distance. In 2017, Serbia and Moldova are Ukraine's two closest matches. Ukraine and Moldova provide a particularly informative example:
 
@@ -96,9 +98,11 @@ A nearest-country analysis standardizes all six indicators within each year and 
 - Ukraine has higher GDP per capita (4.782 versus 3.896) and social support (0.866 versus 0.777).
 - Healthy life expectancy is identical at 64 years, while freedom is lower in Ukraine (0.187 versus 0.366).
 
-In 2024, Kosovo is Ukraine's closest match and scores **1.688 points** higher. Similar indicator profiles can therefore coexist with substantially different outcomes. This does not identify the missing cause; it tells us where to test additional context such as war, safety, inflation, displacement, and institutions. Results are saved in `ukraine_indicator_trends.csv` and `ukraine_nearest_countries.csv`.
+In 2024, Kosovo is Ukraine's closest match and scores **1.688 points** higher. Similar indicator profiles can therefore coexist with substantially different outcomes. Freedom is the clearest visible difference in this pair and therefore a plausible hypothesis. However, one pair cannot show that freedom causes the gap or that other factors are unimportant. Average GDP can conceal inequality, while war, safety, inflation, displacement, and institutions remain unmeasured. The example generates hypotheses; it does not estimate causal contributions. Results are saved in `ukraine_indicator_trends.csv` and `ukraine_nearest_countries.csv`.
 
 ## Main findings
+
+- After harmonizing corruption coding, its pooled correlation with life evaluation is **−0.425**, and annual correlations remain consistently negative (**−0.388 to −0.470**). The former pooled value near zero was an artifact of opposite scale directions, not evidence that corruption is unimportant.
 
 - The unweighted country mean increased only slightly, from 5.376 in 2015 to 5.531 in 2024 (+0.155), while the median rose much more strongly, from 5.232 to 5.801 (+0.569).
 - Among the same 138 countries observed in both years, the median increased by 0.539 but the mean by only 0.108. Thus, changing country coverage does not explain the difference: the middle of the distribution moved upward, while very low scores continued to pull the mean down.
