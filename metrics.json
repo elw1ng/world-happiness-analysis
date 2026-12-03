@@ -1,0 +1,190 @@
+{
+  "dataset": {
+    "raw_rows": 1502,
+    "clean_rows": 1502,
+    "countries_before_standardization": 175,
+    "countries_after_standardization": 165,
+    "years": [
+      2015,
+      2024
+    ],
+    "missing_regions_filled": 3,
+    "zero_sentinel_counts": {
+      "GDP per capita": 10,
+      "Social support": 10,
+      "Freedom to make life choices": 10,
+      "Generosity": 10,
+      "Perceptions of corruption": 10
+    },
+    "duplicate_country_year_rows": 0,
+    "train_rows": 1225,
+    "test_rows": 277
+  },
+  "trend": {
+    "global_mean_2015": 5.37573417721519,
+    "global_mean_2024": 5.530882142857142,
+    "lowest_year": 2017,
+    "lowest_mean": 5.35401935483871,
+    "highest_year": 2022,
+    "highest_mean": 5.554175172413793
+  },
+  "regions_2024": {
+    "highest_region": "North America and ANZ",
+    "highest_score": 6.927625,
+    "lowest_region": "South Asia",
+    "lowest_score": 3.8957
+  },
+  "leaders_2024": [
+    {
+      "Ranking": 1,
+      "Country": "Finland",
+      "Happiness score": 7.7407
+    },
+    {
+      "Ranking": 2,
+      "Country": "Denmark",
+      "Happiness score": 7.5827
+    },
+    {
+      "Ranking": 3,
+      "Country": "Iceland",
+      "Happiness score": 7.5251
+    },
+    {
+      "Ranking": 4,
+      "Country": "Sweden",
+      "Happiness score": 7.3441
+    },
+    {
+      "Ranking": 5,
+      "Country": "Israel",
+      "Happiness score": 7.3411
+    },
+    {
+      "Ranking": 6,
+      "Country": "Netherlands",
+      "Happiness score": 7.3194
+    },
+    {
+      "Ranking": 7,
+      "Country": "Norway",
+      "Happiness score": 7.3017
+    },
+    {
+      "Ranking": 8,
+      "Country": "Luxembourg",
+      "Happiness score": 7.1219
+    },
+    {
+      "Ranking": 9,
+      "Country": "Switzerland",
+      "Happiness score": 7.0602
+    },
+    {
+      "Ranking": 10,
+      "Country": "Australia",
+      "Happiness score": 7.0569
+    }
+  ],
+  "bottom_2024": [
+    {
+      "Ranking": 131,
+      "Country": "Zambia",
+      "Happiness score": 3.5024
+    },
+    {
+      "Ranking": 132,
+      "Country": "Eswatini",
+      "Happiness score": 3.502
+    },
+    {
+      "Ranking": 133,
+      "Country": "Malawi",
+      "Happiness score": 3.421
+    },
+    {
+      "Ranking": 134,
+      "Country": "Botswana",
+      "Happiness score": 3.3834
+    },
+    {
+      "Ranking": 135,
+      "Country": "Zimbabwe",
+      "Happiness score": 3.3411
+    },
+    {
+      "Ranking": 136,
+      "Country": "Congo (Kinshasa)",
+      "Happiness score": 3.2954
+    },
+    {
+      "Ranking": 137,
+      "Country": "Sierra Leone",
+      "Happiness score": 3.2452
+    },
+    {
+      "Ranking": 138,
+      "Country": "Lesotho",
+      "Happiness score": 3.1862
+    },
+    {
+      "Ranking": 139,
+      "Country": "Lebanon",
+      "Happiness score": 2.7065
+    },
+    {
+      "Ranking": 140,
+      "Country": "Afghanistan",
+      "Happiness score": 1.721
+    }
+  ],
+  "ukraine": {
+    "score_2015": 4.681,
+    "score_2024": 4.873,
+    "rank_2024": 102,
+    "countries_2024": 140
+  },
+  "correlations": {
+    "Perceptions of corruption": 0.07352497276205767,
+    "Generosity": 0.10434231419351073,
+    "Freedom to make life choices": 0.5759974056952425,
+    "GDP per capita": 0.6337216524311186,
+    "Healthy life expectancy": 0.6599588064827921,
+    "Social support": 0.7358708006484284
+  },
+  "models": {
+    "baseline": {
+      "mae": 0.9657517380092834,
+      "r2": -0.0083893357135012
+    },
+    "linear_regression": {
+      "mae": 0.4305249416049993,
+      "r2": 0.7192932517736275
+    },
+    "random_forest": {
+      "mae": 0.38867165660934966,
+      "r2": 0.7696034954288049
+    }
+  },
+  "matched_country_changes": {
+    "largest_increase_country": "Ivory Coast",
+    "largest_increase": 1.4251,
+    "largest_decrease_country": "Lebanon",
+    "largest_decrease": -2.1325000000000003
+  },
+  "distribution_story": {
+    "mean_change_all": 0.15514796564195343,
+    "median_change_all": 0.5681000000000003,
+    "mean_change_matched": 0.10791956521739188,
+    "median_change_matched": 0.5391500000000011,
+    "matched_countries": 138,
+    "countries_improved": 81,
+    "countries_declined": 57,
+    "skew_2015": 0.09776909409344434,
+    "skew_2024": -0.5267325436414922,
+    "highest_regional_gain": "Central and Eastern Europe",
+    "highest_regional_gain_value": 0.7869307692307692,
+    "largest_regional_decline": "South Asia",
+    "largest_regional_decline_value": -0.5731333333333334
+  }
+}

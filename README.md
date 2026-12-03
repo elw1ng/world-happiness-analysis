@@ -1,0 +1,94 @@
+# What Makes Countries Happier?
+
+## Open-Ended Project
+
+**Course:** Cisco Data Science Essentials with Python  
+**Topic:** Global Well-Being, 2015–2024  
+**Data source:** [World Happiness 2015–2024 on Kaggle](https://www.kaggle.com/datasets/yadiraespinoza/world-happiness-2015-2024)
+
+This project follows the four required stages: **Data Cleaning, Visualization, Modeling, and Storytelling**. The analysis is written in Python and presented for a non-technical audience.
+
+## Research question
+
+How are GDP per capita, social support, healthy life expectancy, freedom, generosity, and perceptions of corruption associated with national happiness, and how well can these indicators predict happiness in unseen report years?
+
+## Project files
+
+- `world_happiness_analysis.ipynb` — executed notebook with the complete analysis, code, visualizations, results, and conclusions.
+- `data/raw/world_happiness_combined.csv` — original Kaggle dataset.
+- `data/processed/world_happiness_clean.csv` — cleaned dataset.
+- `data/processed/model_metrics.csv` — model evaluation results.
+- `data/processed/test_predictions.csv` — predictions for 2023–2024.
+- `data/processed/yearly_summary.csv` — annual descriptive statistics.
+- `data/processed/regional_summary_2024.csv` — 2024 regional summary.
+- `data/processed/distribution_by_year.csv` — annual mean, median, and distribution statistics.
+- `data/processed/mean_median_comparison.csv` — mean-versus-median changes for 2015–2024.
+- `data/processed/matched_country_changes.csv` — changes for the 138 countries present in both years.
+- `data/processed/matched_regional_changes.csv` — regional changes using matched countries only.
+- `data/processed/between_within_correlations.csv` — pooled-level, demeaned within-country, and matched-change correlations.
+- `data/processed/annual_factor_correlations.csv` — factor correlations calculated separately for each report year.
+- `figures/` — thirteen analysis charts.
+- `metrics.json` — key numerical findings.
+- `requirements.txt` — Python dependencies.
+- `happiness_presentation/happiness_presentation.pptx` — final 10-slide English presentation.
+- `speaker_notes_ukrainian.md` — full Ukrainian speech and explanations for all ten slides.
+
+## Cleaning decisions
+
+1. Trimmed column, country, and region names.
+2. Standardized historical country-name variants: 175 raw labels became 165 standardized country or territory labels.
+3. Filled three missing regional indicators.
+4. Replaced 50 implausible sentinel zeros in five indicators with missing values.
+5. Verified that there are no duplicate country-year rows and retained all 1,502 observations.
+6. Used median imputation inside each modeling pipeline to avoid preprocessing outside the model workflow.
+
+## Modeling approach
+
+The models use six explanatory indicators to predict the happiness score.
+
+- **Training set:** 1,225 observations from 2015–2022.
+- **Test set:** 277 observations from 2023–2024.
+- **Baseline:** training-set mean.
+- **Models:** Linear Regression and Random Forest Regressor.
+- **Evaluation:** MAE and R² on the later, unseen years.
+
+| Model | MAE | R² |
+|---|---:|---:|
+| Training mean baseline | 0.966 | -0.008 |
+| Linear Regression | 0.431 | 0.719 |
+| Random Forest | **0.389** | **0.770** |
+
+The Random Forest is the best-performing tested model. Its average absolute error is approximately 0.39 points on the 0–10 scale, about 9.7% lower than Linear Regression's error. Random Forest can represent nonlinearities and feature interactions, so this comparison is **not a test that proves linearity or causality**. On the prediction charts, each dot is an actual score and its prediction; the diagonal marks perfect predictions.
+
+## Main findings
+
+- The unweighted country mean increased only slightly, from 5.376 in 2015 to 5.531 in 2024 (+0.155), while the median rose much more strongly, from 5.232 to 5.801 (+0.569).
+- Among the same 138 countries observed in both years, the median increased by 0.539 but the mean by only 0.108. Thus, changing country coverage does not explain the difference: the middle of the distribution moved upward, while very low scores continued to pull the mean down.
+- Of those 138 countries, 81 improved and 57 declined. Ivory Coast (+1.425) and Togo (+1.375) improved most, while Lebanon (−2.133) and Afghanistan (−1.854) declined most.
+- Regional paths diverged among matched countries: Central and Eastern Europe gained 0.787 on average, whereas South Asia lost 0.573.
+- Social support has the strongest pooled Pearson correlation with happiness (r = 0.736), followed by healthy life expectancy (r = 0.660) and GDP per capita (r = 0.634).
+- Social support is also the most stable signal across individual report years: its annual correlation with life evaluation stays between **0.733 and 0.820**.
+- Levels and changes tell different stories. For matched 2015–2024 changes within countries, social support has the strongest tested correlation (**r = 0.390**), followed by freedom (**0.317**) and GDP per capita (**0.190**). Between-country differences therefore should not be interpreted automatically as within-country effects.
+- Healthy life expectancy has a pooled-level correlation of 0.660 but a matched-change correlation of −0.086. This divergence may reflect lags, simultaneous shocks, or confounding; it is not evidence that better health reduces happiness.
+- In 2024, North America and ANZ has the highest regional country average (6.928), while South Asia has the lowest (3.896), a gap of 3.032 points.
+- Finland leads the 2024 ranking with a score of 7.741.
+- Ukraine ranks 102 of 140 in 2024, with a score of 4.873 compared with 4.681 in 2015.
+
+## Limitations
+
+Country averages are not weighted by population, the set of covered countries changes across years, and neither correlation nor model feature importance proves causation. Results describe associations and predictive performance, not policy impact.
+
+The target is a subjective self-evaluation, vulnerable to response style, cultural interpretation of the scale, and socially desirable answers. The Kaggle files form a secondary compilation with changing formats and country coverage. In particular, the annual correlation between perceptions of corruption and life evaluation changes sign, ranging from **−0.470 to +0.457**. This is a signal to check indicator definitions, coding, and methodology in the primary reports; the pooled correlation must not be interpreted as evidence that corruption is unimportant.
+
+The models omit direct measures of war, safety, displacement, inflation, and other shocks. The dataset ends in 2024, so it contains no observations for 2025 or 2026.
+
+## Reproduce the analysis
+
+From this folder:
+
+```bash
+python -m pip install -r requirements.txt
+jupyter notebook world_happiness_analysis.ipynb
+```
+
+Run all notebook cells in order. The raw data are included, so no Kaggle login is required for reproduction.
