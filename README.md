@@ -98,7 +98,16 @@ A nearest-country analysis standardizes all six indicators within each year and 
 - Ukraine has higher GDP per capita (4.782 versus 3.896) and social support (0.866 versus 0.777).
 - Healthy life expectancy is identical at 64 years, while freedom is lower in Ukraine (0.187 versus 0.366).
 
-In 2024, Kosovo is Ukraine's closest match and scores **1.688 points** higher. Similar indicator profiles can therefore coexist with substantially different outcomes. Freedom is the clearest visible difference in this pair and therefore a plausible hypothesis. However, one pair cannot show that freedom causes the gap or that other factors are unimportant. Average GDP can conceal inequality, while war, safety, inflation, displacement, and institutions remain unmeasured. The example generates hypotheses; it does not estimate causal contributions. Results are saved in `ukraine_indicator_trends.csv` and `ukraine_nearest_countries.csv`.
+In 2024, Kosovo is Ukraine's closest match and scores **1.688 points** higher. Freedom is the clearest visible difference in the Ukraine–Moldova pair and therefore a plausible hypothesis, but one pair cannot estimate its causal contribution.
+
+A broader search compares every country with its five nearest neighbors within each year. Two stronger examples show why the six indicators do not exhaust cross-country differences:
+
+| Pair | Six-factor distance | Life evaluations | Score gap |
+|---|---:|---:|---:|
+| Guatemala–India, 2018 | 0.648 | 6.382 vs 4.190 | **2.192** |
+| Brazil–Sri Lanka, 2023 | 0.502 | 6.125 vs 4.442 | **1.683** |
+
+Sri Lanka is Brazil's closest six-factor match in 2023. These examples generate hypotheses about inequality, median living standards, economic and debt crises, safety, institutions, expectations, and cultural response styles; they do not identify which explanation is correct. Results are saved in `ukraine_indicator_trends.csv`, `ukraine_nearest_countries.csv`, and `closest_country_contrasts.csv`.
 
 ## Main findings
 
@@ -108,7 +117,7 @@ In 2024, Kosovo is Ukraine's closest match and scores **1.688 points** higher. S
 - Among the same 138 countries observed in both years, the median increased by 0.539 but the mean by only 0.108. Thus, changing country coverage does not explain the difference: the middle of the distribution moved upward, while very low scores continued to pull the mean down.
 - Of those 138 countries, 81 improved and 57 declined. Ivory Coast (+1.425) and Togo (+1.375) improved most, while Lebanon (−2.133) and Afghanistan (−1.854) declined most.
 - Regional paths diverged among matched countries: Central and Eastern Europe gained 0.787 on average, whereas South Asia lost 0.573.
-- Social support has the strongest pooled Pearson correlation with happiness (r = 0.736), followed by healthy life expectancy (r = 0.660) and GDP per capita (r = 0.634).
+- After excluding incompatible 2016 GDP values, GDP per capita has the strongest pooled Pearson correlation with life evaluation (r = 0.781), followed by social support (r = 0.736) and healthy life expectancy (r = 0.660).
 - Social support is also the most stable signal across individual report years: its annual correlation with life evaluation stays between **0.733 and 0.820**.
 - Levels and changes tell different stories. For matched 2015–2024 changes within countries, social support has the strongest tested correlation (**r = 0.390**), followed by freedom (**0.317**) and GDP per capita (**0.190**). Between-country differences therefore should not be interpreted automatically as within-country effects.
 - Healthy life expectancy has a pooled-level correlation of 0.660 but a matched-change correlation of −0.086. This divergence may reflect lags, simultaneous shocks, or confounding; it is not evidence that better health reduces happiness.

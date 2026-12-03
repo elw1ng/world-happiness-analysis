@@ -25,6 +25,37 @@ for year in [2017, 2024]:
                         'Standardized six-factor distance': distances[i, j]})
 pd.DataFrame(matches).to_csv(root / 'data/processed/ukraine_nearest_countries.csv', index=False)
 
+# Search all years for close country profiles with unusually different outcomes.
+# Each country is compared with its five nearest neighbors within the same year.
+pair_rows = []
+for year, yearly in df.groupby('Year'):
+    yearly = yearly.dropna(subset=features).copy().reset_index(drop=True)
+    if len(yearly) < 10:
+        continue
+    z = StandardScaler().fit_transform(yearly[features])
+    distances = pairwise_distances(z)
+    for i in range(len(yearly)):
+        for j in np.argsort(distances[i])[1:6]:
+            if i >= j:
+                continue
+            pair_rows.append({
+                'Year': year,
+                'Country 1': yearly.loc[i, 'Country'],
+                'Country 2': yearly.loc[j, 'Country'],
+                'Score 1': yearly.loc[i, target],
+                'Score 2': yearly.loc[j, target],
+                'Absolute score gap': abs(yearly.loc[i, target] - yearly.loc[j, target]),
+                'Standardized six-factor distance': distances[i, j],
+            })
+all_pairs = pd.DataFrame(pair_rows)
+contrasts = all_pairs[all_pairs['Standardized six-factor distance'] <= 1.0].sort_values(
+    ['Absolute score gap', 'Standardized six-factor distance'], ascending=[False, True])
+contrasts.head(50).to_csv(root / 'data/processed/closest_country_contrasts.csv', index=False)
+selected_pairs = [(2018, 'Guatemala', 'India'), (2023, 'Brazil', 'Sri Lanka')]
+for year, country1, country2 in selected_pairs:
+    columns = ['Country', target] + features
+    print(df[(df.Year == year) & df.Country.isin([country1, country2])][columns].round(3).to_string(index=False))
+
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11})
 fig, axes = plt.subplots(2, 2, figsize=(13.5, 5.6), dpi=180)
 fig.patch.set_facecolor('white')
