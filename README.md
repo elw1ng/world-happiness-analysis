@@ -27,7 +27,10 @@ How are GDP per capita, social support, healthy life expectancy, freedom, genero
 - `data/processed/matched_regional_changes.csv` — regional changes using matched countries only.
 - `data/processed/between_within_correlations.csv` — pooled-level, demeaned within-country, and matched-change correlations.
 - `data/processed/annual_factor_correlations.csv` — factor correlations calculated separately for each report year.
-- `figures/` — seventeen analysis charts.
+- `data/processed/cross_year_country_contrasts.csv` — the 50 strongest contrasts among close six-factor profiles from different years.
+- `data/processed/temporal_model_errors.csv` — walk-forward Random Forest and baseline errors for 2018–2024.
+- `temporal_analysis.py` — reproducible cross-year matching and rolling temporal evaluation.
+- `figures/` — eighteen analysis charts.
 - `metrics.json` — key numerical findings.
 - `requirements.txt` — Python dependencies.
 
@@ -100,14 +103,20 @@ A nearest-country analysis standardizes all six indicators within each year and 
 
 In 2024, Kosovo is Ukraine's closest match and scores **1.688 points** higher. Freedom is the clearest visible difference in the Ukraine–Moldova pair and therefore a plausible hypothesis, but one pair cannot estimate its causal contribution.
 
-A broader search compares every country with its five nearest neighbors within each year. Two stronger examples show why the six indicators do not exhaust cross-country differences:
+A broader search allows comparisons across different years. Each factor is standardized separately within its own report year, so distance describes similarity in relative country profiles rather than identical raw values. Every country-year is compared with its ten nearest profiles in other years.
 
 | Pair | Six-factor distance | Life evaluations | Score gap |
 |---|---:|---:|---:|
-| Guatemala–India, 2018 | 0.648 | 6.382 vs 4.190 | **2.192** |
-| Brazil–Sri Lanka, 2023 | 0.502 | 6.125 vs 4.442 | **1.683** |
+| Sri Lanka 2015–Kosovo 2024 | 0.456 | 4.271 vs 6.561 | **2.290** |
+| India 2018–Guatemala 2022 | 0.647 | 4.190 vs 6.262 | **2.072** |
 
-Sri Lanka is Brazil's closest six-factor match in 2023. These examples generate hypotheses about inequality, median living standards, economic and debt crises, safety, institutions, expectations, and cultural response styles; they do not identify which explanation is correct. Results are saved in `ukraine_indicator_trends.csv`, `ukraine_nearest_countries.csv`, and `closest_country_contrasts.csv`.
+These examples generate hypotheses about inequality, median living standards, economic and debt crises, safety, institutions, expectations, and cultural response styles. Within-year standardization removes some scale differences but cannot remove methodology changes or global shocks, so these matches do not identify causes.
+
+### Does model error grow as new factors emerge?
+
+A walk-forward test trains Random Forest only on years before each held-out year. MAE is 0.531 in 2018, 0.547 in 2019, 0.385 in 2020, 0.345 in 2021, 0.431 in 2022, 0.357 in 2023, and 0.368 in 2024. The training-mean baseline remains around 0.89–0.99. There is **no monotonic increase in error**, so this test does not support steadily emerging new factors. It does not settle the question either: the training set grows from 470 to 1,362 observations, which may compensate for temporal drift, and country composition changes. Separate annual models would not solve this because their sample sizes and target dispersions differ.
+
+Results are saved in `ukraine_indicator_trends.csv`, `ukraine_nearest_countries.csv`, `closest_country_contrasts.csv`, `cross_year_country_contrasts.csv`, and `temporal_model_errors.csv`.
 
 ## Main findings
 
@@ -129,7 +138,7 @@ Sri Lanka is Brazil's closest six-factor match in 2023. These examples generate 
 
 Country averages are not weighted by population, the set of covered countries changes across years, and neither correlation nor model feature importance proves causation. Results describe associations and predictive performance, not policy impact.
 
-The target is a subjective self-evaluation, vulnerable to response style, cultural interpretation of the scale, and socially desirable answers. The Kaggle files form a secondary compilation with changing formats and country coverage. In particular, the annual correlation between perceptions of corruption and life evaluation changes sign, ranging from **−0.470 to +0.457**. This is a signal to check indicator definitions, coding, and methodology in the primary reports; the pooled correlation must not be interpreted as evidence that corruption is unimportant.
+The target is a subjective self-evaluation, vulnerable to response style, cultural interpretation of the scale, and socially desirable answers. The Kaggle files form a secondary compilation with changing formats and country coverage. Before harmonization, annual corruption correlations changed sign, which exposed incompatible scale directions. The harmonized annual correlations are consistently negative (**−0.388 to −0.470**), but the `1 - value` transformation remains a documented assumption that should be checked against primary reports.
 
 The models omit direct measures of war, safety, displacement, inflation, and other shocks. The dataset ends in 2024, so it contains no observations for 2025 or 2026.
 
