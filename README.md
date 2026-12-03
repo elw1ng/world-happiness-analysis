@@ -30,8 +30,6 @@ How are GDP per capita, social support, healthy life expectancy, freedom, genero
 - `figures/` — thirteen analysis charts.
 - `metrics.json` — key numerical findings.
 - `requirements.txt` — Python dependencies.
-- `happiness_presentation/happiness_presentation.pptx` — final 10-slide English presentation.
-- `speaker_notes_ukrainian.md` — full Ukrainian speech and explanations for all ten slides.
 
 ## Cleaning decisions
 

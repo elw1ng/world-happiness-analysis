@@ -5,3 +5,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 presentation_screenshots/
+happiness_presentation/
+speaker_notes_ukrainian.md
+build_presentation.py
+build_presentation_nontechnical.py
+build_visual_presentation.py
