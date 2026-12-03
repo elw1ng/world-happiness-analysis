@@ -103,14 +103,14 @@ A nearest-country analysis standardizes all six indicators within each year and 
 
 In 2024, Kosovo is Ukraine's closest match and scores **1.688 points** higher. Freedom is the clearest visible difference in the Ukraine–Moldova pair and therefore a plausible hypothesis, but one pair cannot estimate its causal contribution.
 
-A broader search allows comparisons across different years. Each factor is standardized separately within its own report year, so distance describes similarity in relative country profiles rather than identical raw values. Every country-year is compared with its ten nearest profiles in other years.
+A broader search allows comparisons across different years without erasing absolute differences. All six raw indicators are standardized on one pooled scale across all years, not separately within each year. Candidates must also show genuine trade-offs: the happier country must be worse in at least two factors, with higher corruption counted as worse.
 
-| Pair | Six-factor distance | Life evaluations | Score gap |
-|---|---:|---:|---:|
-| Sri Lanka 2015–Kosovo 2024 | 0.456 | 4.271 vs 6.561 | **2.290** |
-| India 2018–Guatemala 2022 | 0.647 | 4.190 vs 6.262 | **2.072** |
+| Pair | Pooled six-factor distance | Life evaluations | Score gap | Factors favoring the lower-score country |
+|---|---:|---:|---:|---|
+| Mexico 2018–Botswana 2019 | 0.688 | 6.488 vs 3.488 | **3.000** | Social support, freedom, less corruption |
+| Guatemala 2018–Zambia 2024 | 0.863 | 6.382 vs 3.502 | **2.880** | Social support, freedom, generosity, less corruption |
 
-These examples generate hypotheses about inequality, median living standards, economic and debt crises, safety, institutions, expectations, and cultural response styles. Within-year standardization removes some scale differences but cannot remove methodology changes or global shocks, so these matches do not identify causes.
+These are stronger counterexamples because several measured advantages point opposite to the happiness gap. They generate hypotheses about safety, inequality, median living standards, crisis history, institutions, expectations, and cultural response styles, but no pair identifies a cause by itself.
 
 ### Does model error grow as new factors emerge?
 

@@ -19,56 +19,66 @@ TARGET = "Happiness score"
 
 df = pd.read_csv(ROOT / "data/processed/world_happiness_clean.csv")
 
-# Compare profiles after standardizing each factor separately within its report year.
-# This removes year-level scale differences, but not changes in survey methodology.
+# Compare raw-level profiles using one pooled scale across all years. Within-year
+# standardization is deliberately avoided: it can call countries similar despite
+# large absolute differences in every factor.
 complete = df.dropna(subset=FEATURES + [TARGET]).copy().reset_index(drop=True)
-z = np.zeros((len(complete), len(FEATURES)))
-for _, positions in complete.groupby("Year").indices.items():
-    z[positions] = StandardScaler().fit_transform(complete.iloc[positions][FEATURES])
+z = StandardScaler().fit_transform(complete[FEATURES])
 
 pairs = []
 for i in range(len(complete)):
     row = complete.iloc[i]
-    other_years = complete["Year"].to_numpy() != row["Year"]
     distances = np.linalg.norm(z - z[i], axis=1)
-    candidates = np.flatnonzero(other_years)
-    nearest = candidates[np.argsort(distances[candidates])[:10]]
+    candidates = np.flatnonzero(complete["Year"].to_numpy() != row["Year"])
+    nearest = candidates[np.argsort(distances[candidates])[:80]]
     for j in nearest:
-        if i > j:
+        if i > j or distances[j] > 1.3:
             continue
         other = complete.iloc[j]
+        gap = abs(row[TARGET] - other[TARGET])
+        if gap < 1.0:
+            continue
+        high, low = (row, other) if row[TARGET] > other[TARGET] else (other, row)
+        # Require genuine trade-offs: the happier country must be worse in at
+        # least two factors. Higher corruption counts as worse; others as better.
+        worse = []
+        better = []
+        for feature in FEATURES:
+            difference = high[feature] - low[feature]
+            if feature == "Perceptions of corruption":
+                difference = -difference
+            if difference < -0.0001:
+                worse.append(feature)
+            elif difference > 0.0001:
+                better.append(feature)
+        if len(worse) < 2:
+            continue
         record = {
-            "Year 1": int(row["Year"]),
-            "Country 1": row["Country"],
-            "Score 1": row[TARGET],
-            "Year 2": int(other["Year"]),
-            "Country 2": other["Country"],
-            "Score 2": other[TARGET],
-            "Absolute score gap": abs(row[TARGET] - other[TARGET]),
-            "Standardized six-factor distance": distances[j],
+            "Year 1": int(row["Year"]), "Country 1": row["Country"], "Score 1": row[TARGET],
+            "Year 2": int(other["Year"]), "Country 2": other["Country"], "Score 2": other[TARGET],
+            "Absolute score gap": gap,
+            "Pooled raw-scale six-factor distance": distances[j],
+            "Factors worse for happier country": ", ".join(worse),
+            "Factors better for happier country": ", ".join(better),
         }
         for feature in FEATURES:
             record[f"{feature} 1"] = row[feature]
             record[f"{feature} 2"] = other[feature]
         pairs.append(record)
 
-contrasts = pd.DataFrame(pairs)
-contrasts = contrasts[contrasts["Standardized six-factor distance"] <= 0.8]
-contrasts = contrasts.sort_values(
-    ["Absolute score gap", "Standardized six-factor distance"],
-    ascending=[False, True],
+contrasts = pd.DataFrame(pairs).sort_values(
+    ["Absolute score gap", "Pooled raw-scale six-factor distance"], ascending=[False, True]
 )
 contrasts.head(50).to_csv(ROOT / "data/processed/cross_year_country_contrasts.csv", index=False)
 
 selected = [
-    ("Sri Lanka", 2015, "Kosovo", 2024),
-    ("India", 2018, "Guatemala", 2022),
+    ("Mexico", 2018, "Botswana", 2019),
+    ("Guatemala", 2018, "Zambia", 2024),
 ]
 for country1, year1, country2, year2 in selected:
-    rows = df[(df["Country"].isin([country1, country2])) & (df["Year"].isin([year1, year2]))]
-    rows = rows[rows.apply(lambda r: (r["Country"], r["Year"]) in [(country1, year1), (country2, year2)], axis=1)]
-    print("\nSelected cross-year pair:")
-    print(rows[["Country", "Year", TARGET] + FEATURES].round(3).to_string(index=False))
+    mask = ((df["Country"] == country1) & (df["Year"] == year1)) | ((df["Country"] == country2) & (df["Year"] == year2))
+    print("\nSelected cross-year trade-off pair:")
+    print(df.loc[mask, ["Country", "Year", TARGET] + FEATURES].round(3).to_string(index=False))
 
 # Walk-forward test: each model is trained only on strictly earlier years.
 rolling = []
