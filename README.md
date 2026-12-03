@@ -27,7 +27,7 @@ How are GDP per capita, social support, healthy life expectancy, freedom, genero
 - `data/processed/matched_regional_changes.csv` — regional changes using matched countries only.
 - `data/processed/between_within_correlations.csv` — pooled-level, demeaned within-country, and matched-change correlations.
 - `data/processed/annual_factor_correlations.csv` — factor correlations calculated separately for each report year.
-- `figures/` — thirteen analysis charts.
+- `figures/` — fourteen analysis charts.
 - `metrics.json` — key numerical findings.
 - `requirements.txt` — Python dependencies.
 
@@ -72,6 +72,31 @@ Overall MAE hides substantially weaker performance on the lowest scores. For the
 The most plausible explanation is a combination of **omitted crisis variables** and **scarce extreme training examples**. The six indicators do not directly measure war, safety, displacement, political instability, inflation, or economic collapse. In training, only 13 of 1,225 records are below 3, none are below 2, and the minimum is 2.404. Random Forest averages similar training cases and cannot reliably extrapolate into a barely observed range. Both models optimize overall error, so rare crisis cases have less influence than typical countries. Data-quality issues may contribute, but they do not explain the consistent one-direction bias as parsimoniously.
 
 The reproducible outputs are `data/processed/error_by_score_band.csv` and `data/processed/low_score_test_errors.csv`.
+
+### Alternative models: useful, but not a solution to missing context
+
+A sensitivity check compared Gradient Boosting and Histogram Gradient Boosting with a Random Forest that assigns extra weight to training scores below 4, and still more weight below 3. The same temporal split is retained.
+
+| Experimental model | Overall MAE | Low-score MAE | Low-score bias |
+|---|---:|---:|---:|
+| Random Forest baseline | 0.393 | 1.187 | +1.187 |
+| **Random Forest with low-score weights** | **0.372** | **1.020** | **+1.020** |
+| Gradient Boosting | 0.397 | 1.291 | +1.291 |
+| Histogram Gradient Boosting | 0.400 | 1.204 | +1.204 |
+
+Weighting reduces low-score error by approximately **14%**, but a remaining MAE of 1.020 is still large. The boosting alternatives do not improve this range. The weighting rule is exploratory because it was chosen after inspecting the low-score problem. Outputs are saved in `alternative_model_metrics.csv` and `alternative_model_predictions.csv`.
+
+## Ukraine and nearest-country analysis
+
+Ukraine's life evaluation and perceived freedom both reach a low point in 2017. From 2015 to 2017, life evaluation falls by **0.585** and freedom by **0.188**; from 2017 to 2022, they rise by **0.988** and **0.452**. Generosity generally increases, while social support remains high apart from an isolated 2018 dip that requires source verification. These synchronized movements suggest hypotheses, not causal effects. Conflict, safety, economic instability, and displacement remain unmeasured.
+
+A nearest-country analysis standardizes all six indicators within each year and uses Euclidean distance. In 2017, Serbia and Moldova are Ukraine's two closest matches. Ukraine and Moldova provide a particularly informative example:
+
+- Life evaluation: **Ukraine 4.096, Moldova 5.838** — a gap of **1.742 points**.
+- Ukraine has higher GDP per capita (4.782 versus 3.896) and social support (0.866 versus 0.777).
+- Healthy life expectancy is identical at 64 years, while freedom is lower in Ukraine (0.187 versus 0.366).
+
+In 2024, Kosovo is Ukraine's closest match and scores **1.688 points** higher. Similar indicator profiles can therefore coexist with substantially different outcomes. This does not identify the missing cause; it tells us where to test additional context such as war, safety, inflation, displacement, and institutions. Results are saved in `ukraine_indicator_trends.csv` and `ukraine_nearest_countries.csv`.
 
 ## Main findings
 

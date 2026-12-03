@@ -27,7 +27,7 @@ files = [project / n for n in ["README.md", "requirements.txt", "world_happiness
 files.append(pptx)
 files.extend(sorted((project / "data").rglob("*.csv")))
 files.extend(sorted((project / "figures").glob("*.png")))
-assert len(list((project / "figures").glob("*.png"))) == 13, "Expected 13 charts"
+assert len(list((project / "figures").glob("*.png"))) == 14, "Expected 14 charts"
 assert all(p.is_file() for p in files), "A required project file is missing"
 
 with ZipFile(archive, "w", ZIP_DEFLATED) as z:
@@ -36,8 +36,8 @@ with ZipFile(archive, "w", ZIP_DEFLATED) as z:
 with ZipFile(archive) as z:
     assert z.testzip() is None, "Submission ZIP is corrupt"
     archived_pngs = [n for n in z.namelist() if n.startswith("happiness_project/figures/") and n.endswith(".png")]
-    assert len(archived_pngs) == 13, "ZIP chart count mismatch"
+    assert len(archived_pngs) == 14, "ZIP chart count mismatch"
 
 print(f"PPTX: {pptx} ({pptx.stat().st_size:,} bytes, {len(slides)} slides)")
 print(f"Notebook: {len(code_cells)} executed code cells, 0 errors")
-print(f"ZIP: {archive} ({archive.stat().st_size:,} bytes, {len(files)} files, 13 charts)")
+print(f"ZIP: {archive} ({archive.stat().st_size:,} bytes, {len(files)} files, 14 charts)")

@@ -1,0 +1,59 @@
+from pathlib import Path
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import pairwise_distances
+
+root = Path(__file__).resolve().parent
+df = pd.read_csv(root / 'data/processed/world_happiness_clean.csv')
+features = ['GDP per capita','Social support','Healthy life expectancy','Freedom to make life choices','Generosity','Perceptions of corruption']
+target = 'Happiness score'
+ukraine = df[df.Country == 'Ukraine'].sort_values('Year').copy()
+ukraine[['Year', target] + features].to_csv(root / 'data/processed/ukraine_indicator_trends.csv', index=False)
+
+matches = []
+for year in [2017, 2024]:
+    yearly = df[df.Year == year].dropna(subset=features).copy().reset_index(drop=True)
+    z = StandardScaler().fit_transform(yearly[features])
+    distances = pairwise_distances(z)
+    i = yearly.index[yearly.Country == 'Ukraine'][0]
+    for j in np.argsort(distances[i])[1:6]:
+        matches.append({'Year': year, 'Country 1': 'Ukraine', 'Country 2': yearly.loc[j, 'Country'],
+                        'Score 1': yearly.loc[i, target], 'Score 2': yearly.loc[j, target],
+                        'Absolute score gap': abs(yearly.loc[i, target] - yearly.loc[j, target]),
+                        'Standardized six-factor distance': distances[i, j]})
+pd.DataFrame(matches).to_csv(root / 'data/processed/ukraine_nearest_countries.csv', index=False)
+
+plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11})
+fig, axes = plt.subplots(2, 2, figsize=(13.5, 5.6), dpi=180)
+fig.patch.set_facecolor('white')
+series = [
+    (target, 'Life evaluation (0–10)', '#183153', (3.7, 5.35)),
+    ('Freedom to make life choices', 'Freedom to make life choices', '#0F9D8A', (.15, .79)),
+    ('Generosity', 'Generosity', '#D29A24', (.15, .77)),
+    ('Social support', 'Social support', '#54718C', (.40, .93)),
+]
+for ax, (column, title, color, ylim) in zip(axes.flat, series):
+    ax.plot(ukraine.Year, ukraine[column], color=color, lw=3, marker='o', ms=6)
+    ax.axvline(2017, color='#D7DCE0', lw=1.2, ls='--')
+    ax.set_title(title, fontsize=14, fontweight='bold', color='#202830')
+    ax.set_xlim(2014.7, 2024.3)
+    ax.set_ylim(*ylim)
+    ax.set_xticks([2015, 2017, 2019, 2021, 2023])
+    ax.grid(axis='y', alpha=.22)
+    ax.spines[['top','right']].set_visible(False)
+    for year in [2015, 2017, 2022, 2024]:
+        value = ukraine.loc[ukraine.Year == year, column].iloc[0]
+        ax.annotate(f'{value:.2f}' if column != 'Healthy life expectancy' else f'{value:.0f}',
+                    (year, value), xytext=(0, 9), textcoords='offset points',
+                    ha='center', fontsize=9, color=color, fontweight='bold')
+axes[1,1].scatter([2018], [ukraine.loc[ukraine.Year == 2018, 'Social support'].iloc[0]],
+                  s=110, facecolors='none', edgecolors='#E76F51', linewidths=2.5, zorder=5)
+axes[1,1].annotate('2018 dip: verify source', xy=(2018, .481), xytext=(2018.6, .51),
+                   color='#B65335', fontsize=10, fontweight='bold',
+                   arrowprops=dict(arrowstyle='-', color='#B65335'))
+fig.tight_layout()
+fig.savefig(root / 'figures/14_ukraine_factor_trends.png', bbox_inches='tight', facecolor='white')
+plt.close(fig)
+print(pd.DataFrame(matches).round(3).to_string(index=False))
