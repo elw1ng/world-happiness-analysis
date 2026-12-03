@@ -58,6 +58,21 @@ The models use six explanatory indicators to predict the happiness score.
 
 The Random Forest is the best-performing tested model. Its average absolute error is approximately 0.39 points on the 0–10 scale, about 9.7% lower than Linear Regression's error. Random Forest can represent nonlinearities and feature interactions, so this comparison is **not a test that proves linearity or causality**. On the prediction charts, each dot is an actual score and its prediction; the diagonal marks perfect predictions.
 
+### Error analysis: low scores are systematically overpredicted
+
+Overall MAE hides substantially weaker performance on the lowest scores. For the 27 test records with an actual score below 4, Random Forest has **MAE = 1.228** and **bias = +1.228**, meaning predictions average 1.228 points too high. For scores of 6 and above, MAE is only **0.254**. Afghanistan in 2024 is an extreme example: actual **1.721**, predicted **4.390**.
+
+| Actual-score band | Test records | Random Forest MAE | Random Forest bias |
+|---|---:|---:|---:|
+| Below 4 | 27 | 1.228 | +1.228 |
+| 4–5 | 61 | 0.410 | +0.340 |
+| 5–6 | 78 | 0.274 | +0.070 |
+| 6 and above | 111 | 0.254 | −0.075 |
+
+The most plausible explanation is a combination of **omitted crisis variables** and **scarce extreme training examples**. The six indicators do not directly measure war, safety, displacement, political instability, inflation, or economic collapse. In training, only 13 of 1,225 records are below 3, none are below 2, and the minimum is 2.404. Random Forest averages similar training cases and cannot reliably extrapolate into a barely observed range. Both models optimize overall error, so rare crisis cases have less influence than typical countries. Data-quality issues may contribute, but they do not explain the consistent one-direction bias as parsimoniously.
+
+The reproducible outputs are `data/processed/error_by_score_band.csv` and `data/processed/low_score_test_errors.csv`.
+
 ## Main findings
 
 - The unweighted country mean increased only slightly, from 5.376 in 2015 to 5.531 in 2024 (+0.155), while the median rose much more strongly, from 5.232 to 5.801 (+0.569).
